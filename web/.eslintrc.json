@@ -1,0 +1,16 @@
+{
+  "root": true,
+  "extends": ["@rocketseat/eslint-config/react"],
+  "plugins": ["simple-import-sort"],
+  "rules": {
+    "simple-import-sort/imports": "error",
+    "simple-import-sort/exports": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/components/city/**"],
+      "rules": { "react/no-unknown-property": "off" }
+    }
+  ],
+  "parserOptions": { "sourceType": "module", "ecmaVersion": "latest" }
+}
