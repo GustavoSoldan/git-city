@@ -1,5 +1,6 @@
 import { Loader2 } from 'lucide-react'
 import { lazy, Suspense, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { buildCity } from '@/lib/city-layout'
 import type { City } from '@/models/city.type'
@@ -15,6 +16,7 @@ interface CityViewProps {
 }
 
 export function CityView({ city }: CityViewProps) {
+  const { t } = useTranslation()
   const [selectedName, setSelectedName] = useState<string | null>(null)
   const buildings = useMemo(() => buildCity(city.repos), [city.repos])
   const selectedRepo = city.repos.find((repo) => repo.name === selectedName)
@@ -25,7 +27,10 @@ export function CityView({ city }: CityViewProps) {
         <Suspense
           fallback={
             <div className="flex h-full items-center justify-center">
-              <Loader2 className="animate-spin" aria-label="Carregando" />
+              <Loader2
+                className="animate-spin"
+                aria-label={t('common.loading')}
+              />
             </div>
           }
         >
@@ -49,19 +54,19 @@ export function CityView({ city }: CityViewProps) {
               {city.name ?? city.username}
             </h1>
             <p className="text-muted-foreground truncate text-sm">
-              @{city.username}, {city.repos.length}{' '}
-              {city.repos.length === 1 ? 'prédio' : 'prédios'}
+              @{city.username},{' '}
+              {t('city.buildings', { count: city.repos.length })}
             </p>
           </div>
         </div>
 
         <select
-          aria-label="Escolher repositório"
+          aria-label={t('city.chooseRepo')}
           value={selectedName ?? ''}
           onChange={(event) => setSelectedName(event.target.value || null)}
           className="bg-secondary border-input focus-visible:ring-ring h-9 w-full rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
         >
-          <option value="">Escolher repositório</option>
+          <option value="">{t('city.chooseRepo')}</option>
           {buildings.map(({ repo }) => (
             <option key={repo.name} value={repo.name}>
               {repo.name}

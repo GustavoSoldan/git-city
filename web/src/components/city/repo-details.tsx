@@ -1,8 +1,9 @@
 import { ExternalLink, X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
-import { getLanguageColor, NO_LANGUAGE } from '@/lib/languages'
-import { formatLastPush, formatNumber, formatSize } from '@/lib/utils'
+import { getLanguageColor } from '@/lib/languages'
+import { formatNumber, formatSize, formatTimeAgo } from '@/lib/utils'
 import type { HeightMetric, Repo } from '@/models/city.type'
 
 interface RepoDetailsProps {
@@ -12,12 +13,26 @@ interface RepoDetailsProps {
 }
 
 export function RepoDetails({ repo, heightMetric, onClose }: RepoDetailsProps) {
+  const { t, i18n } = useTranslation()
+  const locale = i18n.language
+
   const stats = [
     heightMetric === 'commits'
-      ? { label: 'Commits', value: formatNumber(repo.heightValue) }
-      : { label: 'Tamanho', value: formatSize(repo.heightValue) },
-    { label: 'Estrelas', value: formatNumber(repo.stars) },
-    { label: 'Último push', value: formatLastPush(repo.pushedAt) },
+      ? {
+          label: t('repo.commits'),
+          value: formatNumber(repo.heightValue, locale),
+        }
+      : {
+          label: t('repo.size'),
+          value: formatSize(repo.heightValue, locale),
+        },
+    { label: t('repo.stars'), value: formatNumber(repo.stars, locale) },
+    {
+      label: t('repo.lastPush'),
+      value: repo.pushedAt
+        ? formatTimeAgo(repo.pushedAt, locale)
+        : t('repo.neverPushed'),
+    },
   ]
 
   return (
@@ -30,7 +45,7 @@ export function RepoDetails({ repo, heightMetric, onClose }: RepoDetailsProps) {
           variant="ghost"
           size="icon"
           onClick={onClose}
-          aria-label="Fechar detalhes"
+          aria-label={t('repo.close')}
           className="-mt-1 -mr-1"
         >
           <X />
@@ -48,7 +63,7 @@ export function RepoDetails({ repo, heightMetric, onClose }: RepoDetailsProps) {
           className="size-2.5 rounded-xs"
           style={{ backgroundColor: getLanguageColor(repo.language) }}
         />
-        {repo.language ?? NO_LANGUAGE}
+        {repo.language ?? t('common.noLanguage')}
       </p>
 
       <dl className="flex flex-wrap gap-x-6 gap-y-2">
@@ -62,7 +77,7 @@ export function RepoDetails({ repo, heightMetric, onClose }: RepoDetailsProps) {
 
       <Button asChild variant="secondary">
         <a href={repo.url} target="_blank" rel="noreferrer">
-          Abrir no GitHub
+          {t('repo.open')}
           <ExternalLink />
         </a>
       </Button>

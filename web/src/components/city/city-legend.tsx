@@ -1,4 +1,6 @@
-import { getLanguageColor, NO_LANGUAGE } from '@/lib/languages'
+import { useTranslation } from 'react-i18next'
+
+import { getLanguageColor } from '@/lib/languages'
 import type { HeightMetric, Repo } from '@/models/city.type'
 
 const MAX_LANGUAGES = 6
@@ -9,10 +11,10 @@ interface CityLegendProps {
 }
 
 export function CityLegend({ repos, heightMetric }: CityLegendProps) {
-  const counts = new Map<string, number>()
+  const { t } = useTranslation()
+  const counts = new Map<string | null, number>()
   for (const { language } of repos) {
-    const name = language ?? NO_LANGUAGE
-    counts.set(name, (counts.get(name) ?? 0) + 1)
+    counts.set(language, (counts.get(language) ?? 0) + 1)
   }
   const languages = [...counts]
     .sort((a, b) => b[1] - a[1])
@@ -21,20 +23,21 @@ export function CityLegend({ repos, heightMetric }: CityLegendProps) {
   return (
     <div className="flex flex-col gap-2 text-sm">
       <ul className="flex flex-wrap gap-x-4 gap-y-1">
-        {languages.map(([name, count]) => (
-          <li key={name} className="flex items-center gap-1.5">
+        {languages.map(([language, count]) => (
+          <li key={language} className="flex items-center gap-1.5">
             <span
               className="size-2.5 rounded-xs"
-              style={{ backgroundColor: getLanguageColor(name) }}
+              style={{ backgroundColor: getLanguageColor(language) }}
             />
-            {name} <span className="text-muted-foreground">{count}</span>
+            {language ?? t('common.noLanguage')}{' '}
+            <span className="text-muted-foreground">{count}</span>
           </li>
         ))}
       </ul>
       <p className="text-muted-foreground">
-        Altura:{' '}
-        {heightMetric === 'commits' ? 'commits' : 'tamanho do repositório'}.
-        Janelas acesas: atividade recente.
+        {heightMetric === 'commits'
+          ? t('city.legendCommits')
+          : t('city.legendSize')}
       </p>
     </div>
   )

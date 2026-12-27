@@ -5,13 +5,13 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function formatNumber(value: number): string {
-  return value.toLocaleString('pt-BR')
+export function formatNumber(value: number, locale: string): string {
+  return value.toLocaleString(locale)
 }
 
-export function formatSize(kilobytes: number): string {
-  if (kilobytes < 1024) return `${formatNumber(kilobytes)} KB`
-  const megabytes = (kilobytes / 1024).toLocaleString('pt-BR', {
+export function formatSize(kilobytes: number, locale: string): string {
+  if (kilobytes < 1024) return `${formatNumber(kilobytes, locale)} KB`
+  const megabytes = (kilobytes / 1024).toLocaleString(locale, {
     maximumFractionDigits: 1,
   })
   return `${megabytes} MB`
@@ -22,10 +22,9 @@ export function daysSince(date: string | null): number {
   return Math.max(0, (Date.now() - new Date(date).getTime()) / 86_400_000)
 }
 
-export function formatLastPush(date: string | null): string {
+export function formatTimeAgo(date: string, locale: string): string {
   const days = Math.floor(daysSince(date))
-  if (!Number.isFinite(days)) return 'sem registro'
-  const formatter = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' })
+  const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
   if (days < 30) return formatter.format(-days, 'day')
   if (days < 365) return formatter.format(-Math.floor(days / 30), 'month')
   return formatter.format(-Math.floor(days / 365), 'year')

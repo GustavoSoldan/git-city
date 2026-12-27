@@ -1,4 +1,5 @@
 import type { City } from '../src/models/city.type'
+import type { ApiErrorCode } from '../src/models/error.type'
 
 /**
  * Função serverless: roda no servidor quando alguém chama /api/city?username=...
@@ -81,33 +82,29 @@ interface RestRepo {
   fork: boolean
 }
 
-/** Erro com uma mensagem que pode ser mostrada na tela. */
+/** Erro esperado. O front troca o código pelo texto no idioma da pessoa. */
 class PublicError extends Error {
   status: number
+  code: ApiErrorCode
 
-  constructor(status: number, message: string) {
-    super(message)
+  constructor(status: number, code: ApiErrorCode) {
+    super(code)
     this.status = status
+    this.code = code
   }
 }
 
-const notFoundError = () =>
-  new PublicError(404, 'Usuário não encontrado no GitHub')
+const notFoundError = () => new PublicError(404, 'not_found')
 
-const rateLimitError = () =>
-  new PublicError(
-    429,
-    'O limite de consultas ao GitHub acabou. Tente de novo mais tarde.',
-  )
+const rateLimitError = () => new PublicError(429, 'rate_limited')
 
-const unexpectedError = () =>
-  new PublicError(502, 'O GitHub não respondeu como esperado')
+const unexpectedError = () => new PublicError(502, 'unexpected')
 
 export async function GET(request: Request): Promise<Response> {
   try {
     const username = new URL(request.url).searchParams.get('username') ?? ''
     if (!USERNAME_PATTERN.test(username)) {
-      throw new PublicError(400, 'Usuário do GitHub inválido')
+      throw new PublicError(400, 'invalid_username')
     }
 
     const token = process.env.GITHUB_TOKEN
@@ -124,11 +121,11 @@ export async function GET(request: Request): Promise<Response> {
     })
   } catch (error) {
     if (!(error instanceof PublicError)) console.error(error)
-    const { status, message } =
+    const { status, code } =
       error instanceof PublicError ? error : unexpectedError()
 
     return Response.json(
-      { message },
+      { code },
       { status, headers: { 'Cache-Control': 'no-store' } },
     )
   }

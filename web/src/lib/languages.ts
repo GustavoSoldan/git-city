@@ -24,8 +24,6 @@ const LANGUAGE_COLORS: Record<string, string> = {
 
 const DEFAULT_COLOR = '#8b9ab3'
 
-export const NO_LANGUAGE = 'Sem linguagem'
-
 export function getLanguageColor(language: string | null): string {
   return (language && LANGUAGE_COLORS[language]) || DEFAULT_COLOR
 }
